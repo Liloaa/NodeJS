@@ -1,0 +1,83 @@
+<div class="ajout-container">
+
+  <!-- Titre -->
+  <div class="page-titre">
+    <span class="material-icons">add_box</span>
+    <h1>Ajouter un Produit</h1>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="formulaire-card">
+
+    <div class="form-group">
+      <label for="design">
+        <span class="material-icons">label</span>
+        Désignation
+      </label>
+      <input
+        id="design"
+        type="text"
+        [(ngModel)]="design"
+        placeholder="Ex: Riz parfumé 5kg"
+      />
+    </div>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label for="prix">
+          <span class="material-icons">payments</span>
+          Prix (Ar)
+        </label>
+        <input
+          id="prix"
+          type="number"
+          [(ngModel)]="prix"
+          placeholder="Ex: 15000"
+          min="0"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="quantite">
+          <span class="material-icons">inventory_2</span>
+          Quantité
+        </label>
+        <input
+          id="quantite"
+          type="number"
+          [(ngModel)]="quantite"
+          placeholder="Ex: 100"
+          min="0"
+        />
+      </div>
+
+    </div>
+
+    <!-- Aperçu du montant -->
+    <div class="apercu-montant" *ngIf="prix && quantite && prix > 0 && quantite >= 0">
+      <span class="material-icons">calculate</span>
+      <span>Montant estimé : <strong>{{ prix * quantite | number:'1.0-0' }} Ar</strong></span>
+    </div>
+
+    <!-- Boutons -->
+    <div class="form-actions">
+      <button class="btn-reinitialiser" (click)="reinitialiser()" type="button">
+        <span class="material-icons">refresh</span>
+        Réinitialiser
+      </button>
+      <button class="btn-ajouter" (click)="soumettre()" [disabled]="chargement" type="button">
+        <span class="material-icons">{{ chargement ? 'hourglass_top' : 'save' }}</span>
+        {{ chargement ? 'Enregistrement...' : 'Ajouter' }}
+      </button>
+    </div>
+
+    <!-- Message retour serveur -->
+    <p *ngIf="message" [class]="'message-retour ' + messageType">
+      <span class="material-icons">{{ messageType === 'succes' ? 'check_circle' : 'error' }}</span>
+      {{ message }}
+    </p>
+
+  </div>
+
+</div>

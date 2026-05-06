@@ -1,0 +1,122 @@
+<div class="liste-container">
+
+  <!-- Titre -->
+  <div class="page-titre">
+    <span class="material-icons">list</span>
+    <h1>Liste des Produits</h1>
+  </div>
+
+  <!-- Barre d'outils : recherche + tri -->
+  <div class="toolbar">
+
+    <div class="recherche-group">
+      <span class="material-icons">search</span>
+      <input
+        type="text"
+        [(ngModel)]="recherche"
+        placeholder="Rechercher un produit..."
+        (input)="rechercherProduits()"
+      />
+    </div>
+
+    <div class="tri-group">
+      <span class="material-icons">sort</span>
+      <button [class.actif]="triActuel === ''" (click)="changerTri('')">Récents</button>
+      <button [class.actif]="triActuel === 'alpha'" (click)="changerTri('alpha')">A–Z</button>
+    </div>
+
+  </div>
+
+  <!-- Message retour serveur -->
+  <p *ngIf="message" [class]="'message-retour ' + messageType">
+    <span class="material-icons">{{ messageType === 'succes' ? 'check_circle' : 'error' }}</span>
+    {{ message }}
+  </p>
+
+  <!-- Chargement -->
+  <div *ngIf="chargement" class="chargement">
+    <span class="material-icons spinning">sync</span>
+    Chargement...
+  </div>
+
+  <!-- Tableau -->
+  <div *ngIf="!chargement" class="tableau-wrapper">
+
+    <table *ngIf="produits.length > 0; else aucunProduit">
+      <thead>
+        <tr>
+          <th>N° Produit</th>
+          <th>Désignation</th>
+          <th>Prix (Ar)</th>
+          <th>Quantité</th>
+          <th>Montant (Ar)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of produits" [class.en-edition]="enEdition === p.numProduit">
+
+          <!-- Mode affichage normal -->
+          <ng-container *ngIf="enEdition !== p.numProduit">
+            <td class="num-produit">{{ p.numProduit }}</td>
+            <td>{{ p.design }}</td>
+            <td class="montant">{{ p.prix | number:'1.0-2' }}</td>
+            <td class="centrer">{{ p.quantite }}</td>
+            <td class="montant total-cell">{{ p.montant | number:'1.0-2' }}</td>
+            <td class="actions">
+              <button class="btn-modifier" (click)="activerEdition(p)" title="Modifier">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-supprimer" (click)="supprimerProduit(p.numProduit, p.design)" title="Supprimer">
+                <span class="material-icons">delete</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Mode édition inline -->
+          <ng-container *ngIf="enEdition === p.numProduit">
+            <td class="num-produit">{{ p.numProduit }}</td>
+            <td>
+              <input class="input-edition" type="text" [(ngModel)]="editDesign" />
+            </td>
+            <td>
+              <input class="input-edition input-number" type="number" [(ngModel)]="editPrix" min="0" />
+            </td>
+            <td>
+              <input class="input-edition input-number" type="number" [(ngModel)]="editQuantite" min="0" />
+            </td>
+            <td class="montant total-cell">
+              {{ (editPrix && editQuantite) ? (editPrix * editQuantite | number:'1.0-2') : '—' }}
+            </td>
+            <td class="actions">
+              <button class="btn-sauvegarder" (click)="sauvegarderEdition(p.numProduit)" title="Sauvegarder">
+                <span class="material-icons">check</span>
+              </button>
+              <button class="btn-annuler" (click)="annulerEdition()" title="Annuler">
+                <span class="material-icons">close</span>
+              </button>
+            </td>
+          </ng-container>
+
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="total-label">TOTAL</td>
+          <td class="montant total-cell">{{ montantTotal | number:'1.0-2' }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- Aucun produit -->
+    <ng-template #aucunProduit>
+      <div class="aucun-produit">
+        <span class="material-icons">inventory</span>
+        <p>Aucun produit trouvé.</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>
